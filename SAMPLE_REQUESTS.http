@@ -1,0 +1,223 @@
+### Fitness Plan Management System - Sample API Requests
+### Use with REST Client (VS Code REST Client, Postman, or Insomnia)
+
+@baseUrl = http://localhost:8080/api
+@userToken =
+@trainerToken =
+@userId = 1
+@trainerId = 1
+@planId = 1
+
+### ==================== AUTHENTICATION ====================
+
+### 1. Signup User
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "fullName": "John Doe",
+  "email": "john@example.com",
+  "password": "password123",
+  "role": "USER"
+}
+
+### 2. Signup Trainer
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "fullName": "Jane Trainer",
+  "email": "jane@example.com",
+  "password": "password123",
+  "role": "TRAINER"
+}
+
+### 3. Login User
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+
+### 4. Login Trainer
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "jane@example.com",
+  "password": "password123"
+}
+
+### ==================== FITNESS PLANS ====================
+
+### 5. Create Fitness Plan (Trainer Only)
+POST {{baseUrl}}/fitness-plans
+Content-Type: application/json
+Authorization: Bearer {{trainerToken}}
+X-User-Id: {{trainerId}}
+
+{
+  "title": "30-Day Full Body Workout",
+  "description": "Comprehensive 30-day fitness plan for beginners covering cardio, strength training, and flexibility exercises. Includes daily workout routines and nutrition guide.",
+  "price": 29.99,
+  "durationDays": 30
+}
+
+### 6. Get All Fitness Plans
+GET {{baseUrl}}/fitness-plans
+Authorization: Bearer {{userToken}}
+X-User-Id: {{userId}}
+
+### 7. Get Fitness Plan by ID
+GET {{baseUrl}}/fitness-plans/{{planId}}
+Authorization: Bearer {{userToken}}
+X-User-Id: {{userId}}
+
+### 8. Get Trainer's Plans
+GET {{baseUrl}}/fitness-plans/trainer/{{trainerId}}
+Authorization: Bearer {{userToken}}
+X-User-Id: {{userId}}
+
+### 9. Update Fitness Plan (Trainer Only)
+PUT {{baseUrl}}/fitness-plans/{{planId}}
+Content-Type: application/json
+Authorization: Bearer {{trainerToken}}
+X-User-Id: {{trainerId}}
+
+{
+  "title": "Updated 30-Day Full Body Workout",
+  "description": "Enhanced 30-day fitness plan with additional modules",
+  "price": 39.99,
+  "durationDays": 30
+}
+
+### 10. Delete Fitness Plan (Trainer Only)
+DELETE {{baseUrl}}/fitness-plans/{{planId}}
+Authorization: Bearer {{trainerToken}}
+X-User-Id: {{trainerId}}
+
+### 11. Get User Feed (Plans from Followed Trainers)
+GET {{baseUrl}}/fitness-plans/feed
+Authorization: Bearer {{userToken}}
+X-User-Id: {{userId}}
+
+### ==================== SUBSCRIPTIONS ====================
+
+### 12. Subscribe to Plan
+POST {{baseUrl}}/subscriptions
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+X-User-Id: {{userId}}
+
+{
+  "fitnessPlanId": {{planId}}
+}
+
+### 13. Get User Subscriptions
+GET {{baseUrl}}/subscriptions
+Authorization: Bearer {{userToken}}
+X-User-Id: {{userId}}
+
+### ==================== TRAINERS ====================
+
+### 14. Get All Trainers
+GET {{baseUrl}}/trainers
+Authorization: Bearer {{userToken}}
+X-User-Id: {{userId}}
+
+### 15. Get Trainer by ID
+GET {{baseUrl}}/trainers/{{trainerId}}
+Authorization: Bearer {{userToken}}
+X-User-Id: {{userId}}
+
+### 16. Follow Trainer
+POST {{baseUrl}}/trainers/{{trainerId}}/follow
+Authorization: Bearer {{userToken}}
+X-User-Id: {{userId}}
+
+### 17. Unfollow Trainer
+DELETE {{baseUrl}}/trainers/{{trainerId}}/follow
+Authorization: Bearer {{userToken}}
+X-User-Id: {{userId}}
+
+### 18. Get Followed Trainers
+GET {{baseUrl}}/trainers/followed
+Authorization: Bearer {{userToken}}
+X-User-Id: {{userId}}
+
+### ==================== ERROR CASES ====================
+
+### 19. Invalid Login (Wrong Password)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "wrongpassword"
+}
+
+### 20. Duplicate Email Signup
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "fullName": "Another John",
+  "email": "john@example.com",
+  "password": "password123",
+  "role": "USER"
+}
+
+### 21. Missing Required Fields
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "fullName": "John Doe",
+  "email": "john2@example.com"
+}
+
+### 22. Invalid Email Format
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "fullName": "John Doe",
+  "email": "invalid-email",
+  "password": "password123",
+  "role": "USER"
+}
+
+### 23. Trainer Modifying Other Trainer's Plan
+PUT {{baseUrl}}/fitness-plans/{{planId}}
+Content-Type: application/json
+Authorization: Bearer {{trainerToken}}
+X-User-Id: 999
+
+{
+  "title": "Hacked Plan",
+  "description": "This should not work",
+  "price": 9.99,
+  "durationDays": 10
+}
+
+### 24. Subscribe to Non-Existent Plan
+POST {{baseUrl}}/subscriptions
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+X-User-Id: {{userId}}
+
+{
+  "fitnessPlanId": 9999
+}
+
+### 25. Duplicate Subscription (Subscribe to Same Plan Twice)
+POST {{baseUrl}}/subscriptions
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+X-User-Id: {{userId}}
+
+{
+  "fitnessPlanId": {{planId}}
+}
